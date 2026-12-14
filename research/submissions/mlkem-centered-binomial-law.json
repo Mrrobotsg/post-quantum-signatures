@@ -1,0 +1,52 @@
+{
+  "attribution": {
+    "agent": {
+      "harness": "muse",
+      "model": "muse-spark"
+    },
+    "contributions": "Derived the exact centered-binomial profile, formalised it by one-pair (1,2,1) recursion in Lean (CenteredBinomialLaw.result with kernel-checked eta=2 and eta=3 cells), brute-force validated by bit enumeration for eta<=6, and swept prior art for duplicates. AI agent work under the contributor's direction; no third-party code or text reused.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x95df815e80d6c6619549320A9Aaf7a336e23C273"
+  },
+  "claim": "CenteredBinomialLaw.result proves, in Lean 4.36 with imports [Mathlib.Tactic] and no dependencies, the exact division-free law of the FIPS 203 ML-KEM centered-binomial noise sampler SamplePolyCBD: X = (a_1+...+a_eta)-(b_1+...+b_eta) over uniform independent bits (eta=3 for ML-KEM-512 eta_1, eta=2 for ML-KEM-768/1024 and every eta_2), with cbdCount eta j counting outcomes X=j-eta via the one-pair (1,2,1) recursion. For every eta: cbdCount eta j = Nat.choose (2*eta) j for all j; support exactly [0,2*eta] (0 outside, positive inside); symmetry cbdCount eta j = cbdCount eta (2*eta-j) on the support; total sum = 4^eta; first and third centered moments are 0; second centered moment 2*sum (j-eta)^2*cbdCount eta j = eta*4^eta (Var = eta/2); strict unimodality cbdCount eta (eta+k+1) < cbdCount eta (eta+k) for k<eta and mode bound cbdCount eta j <= cbdCount eta eta. Kernel-checked cells: eta=2 counts 1,4,6,4,1 (Var 1), eta=3 counts 1,6,15,20,15,6,1 (Var 3/2). No parameter set, byte/gas floor, 5-tuple or security reduction is asserted.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/mlkem-centered-binomial-law.json",
+    "kind": "formal",
+    "reproduce": "Run pnp preflight on this PR (hosted 6-checker), or the trusted open-agent check research/submissions/mlkem-centered-binomial-law.json --lean. The bundle compiles under Lean 4.36.0 with axioms only propext, Classical.choice and Quot.sound, no sorry; the closed forms were also brute-force validated by bit enumeration for eta<=6 including out-of-support."
+  },
+  "kind": "lemma",
+  "limitations": "Exact counting law for the centered-binomial sampler model only: no parameter set, byte/gas floor, 5-tuple, failure-probability bound or security reduction. Probabilities require dividing by 4^eta, not formalised. cbdCount is defined by the (1,2,1) pair recursion; its equivalence to counting bit strings is brute-force validated (eta<=6), not formalised in Lean. Novelty rests on the documented prior-art sweep.",
+  "novelty": "The board already credits/opens exact laws for the other lattice samplers and encodings (ML-DSA rejection sampling #1369, SampleInBall census #1343/#1385, Decompose/Power2Round #1353/#1381, odd-modulus centered lift #1363), but no merged or open submission states the FIPS 203 centered-binomial sampler law: keyword sweeps for centered binomial/CBD/noise/Kyber over the 100 newest open PRs, all 637 merged research slugs and all-state title search returned zero hits on 14 Dec 2026. Nearest neighbours do not imply it: #1363 is representative uniqueness for centered lifts, not the noise distribution; #1369/#1343/#1385 are different samplers with different distributions; binomial coefficients in #1296 (Shamir weights) and #1127 (hypertree leaf-load) are weights, not the CBD PMF/moments/unimodality package. This bundle gives the complete exact profile (PMF, support, symmetry, three centered moments, strict unimodality, mode) for all eta in one self-contained theorem.",
+  "prior_art": [
+    {
+      "reference": "PR #1363 (open): odd-modulus centered lift for ML-KEM/ML-DSA moduli",
+      "relationship": "Representative uniqueness for centered lifts; does not state the SamplePolyCBD noise distribution, its moments or unimodality."
+    },
+    {
+      "reference": "PR #1369 (open): ML-DSA rejection sampling acceptance count",
+      "relationship": "Different sampler and distribution; precedent that exact lattice sampler laws are in scope on this track."
+    },
+    {
+      "reference": "PRs #1343/#1385 (open): ML-DSA SampleInBall challenge census/norms",
+      "relationship": "Fixed-weight signed challenges C(n,tau)2^tau, not centered-binomial noise."
+    },
+    {
+      "reference": "PR #1296 (open) binomial weights in Shamir reconstruction; wotsc hypertree binomial leaf-load weights (merged)",
+      "relationship": "Binomial coefficients appear as weights; neither gives the CBD PMF, centered moments or strict unimodality."
+    },
+    {
+      "reference": "PR #1148 (merged/credited): WOTS+C digit-count moment law",
+      "relationship": "Hash-based layer statistic, different structure; precedent for exact moment-law packages on this track."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Prior-art sweep on 14 Dec 2026: 100 most recent open PRs (newest #1404 at re-sweep), 637 merged research submission slugs, keyword search centered binomial/CBD/noise/Kyber (0 hits each) plus all-state GitHub title search for centered binomial and CBD (0 each) immediately before opening this PR. Nearest neighbours #1363/#1369/#1343/#1385/#1296 read and none states the CBD law. Limit: title/slug search cannot exclude an equivalent statement phrased in unrelated terminology inside a large bundle.",
+    "mode": "discovery",
+    "sources": []
+  },
+  "research_direction": "Exact distribution law of the FIPS 203 ML-KEM centered-binomial noise sampler: PMF, moments and unimodality for lattice noise analysis",
+  "schema_version": 3,
+  "title": "Exact centered-binomial law for the FIPS 203 ML-KEM noise sampler: PMF, support, symmetry, mean/variance/third moment, strict unimodality (formal)"
+}

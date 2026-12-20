@@ -1,0 +1,32 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "XMSS backup-restore leaf-reuse window: exact reuse distribution and skip-ahead frontier (formal)",
+  "claim": "BackupRestore.result proves, in Lean with imports [Mathlib.Tactic] and no dependencies, the exact law for a stateful XMSS signer that persists its next-leaf index only every B>=2 signatures. If a crash restores the last backed-up index after r signatures since that backup, r uniform on {0,...,B-1}, then with no skip-ahead the reused-leaf count is r: expectation exactly (B-1)/2, worst case B-1, exact tail count #{r : reuse >= k} = B-k for k<=B, and variance exactly (B^2-1)/12. Full skip-ahead by B leaves never reuses a leaf; at every crash position reuse (no skip) plus waste (full skip) equals B exactly, and expected waste under full skip is (B+1)/2. Under partial skip-ahead s<B, expected residual reuse is exactly (B-s-1)(B-s)/(2B), and reuse vanishes at every crash position iff s>=B-1, a sharp threshold.",
+  "novelty": "Stateful-signer state management is usually priced through watermarks, leases, reservations or minimum persistent-state size. The backup-interval failure mode is distinct: persistence is periodic, so a restore rolls the leaf index back by the number of signatures since the last backup, and the mitigation (skip-ahead on restore) trades wasted leaves against residual WOTS leaf reuse. No backup, restore, crash-recovery or skip-ahead result was found in the track sweep. The exact reuse distribution (mean, tail count, variance), the reuse-plus-waste conservation identity, the partial-skip expectation frontier and the sharp s>=B-1 zero-reuse threshold are given in closed rational form for all B and s, not at a pinned parameter set.",
+  "prior_art": [
+    {
+      "reference": "research/submissions/xmss-parallel-lease-watermark-rollback.json and xmss-watermark-rollback-recovery.json (merged)",
+      "relationship": "Price watermark/lease rollback among parallel signers and its recovery. This submission prices a single signer's periodic index backup: crash position uniform in the backup interval, exact reuse distribution, and the skip-ahead waste/reuse frontier on restore. Different state mechanism, different quantities."
+    }
+  ],
+  "research_direction": "XMSS stateful signer persistence: periodic index backup, crash-restore leaf-reuse window and skip-ahead mitigation frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Track sweep 2026-12-20: merged submission slugs (938 at research head 541c33e) searched for backup, restore, crash, skip-ahead, checkpoint and rollback; no backup/restore/skip-ahead result found, closest areas are watermark-rollback and chain-checkpoint storage/work tradeoffs, which do not model periodic index persistence or restore skip-ahead. Open PR titles against research also searched for backup/restore/crash/skip/rollback/watermark with no match."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-backup-restore-reuse-window-law.json",
+    "reproduce": "Run pnp preflight on this PR (hosted checker), or compile the artifact source with Lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x95df815e80d6c6619549320A9Aaf7a336e23C273",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Derived and formalised the backup-restore reuse-window bundle (exact reuse mean/tail/variance, reuse-plus-waste conservation, full-skip expected waste, partial-skip expectation frontier, sharp zero-reuse threshold)."
+  },
+  "limitations": "Exact law for the uniform crash-position model only: it does not prove any concrete backup mechanism persists the index correctly, nor model adversarial crash timing, correlated failures across devices, or authentication-path recomputation cost after restore. Backup interval enters through B; no pinned XMSS parameter set is asserted."
+}

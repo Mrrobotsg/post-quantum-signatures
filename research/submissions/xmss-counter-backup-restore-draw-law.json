@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS counter backup-restore: exact reuse window, skip-ahead frontier and restored draw (formal)",
+  "claim": "A leanXMSS signer persists its EthLib XMSSLeafCounter only every B signatures. Crashing r signatures after the last backup and restoring with skip-ahead s leaves exactly max(0,r-s) reused leaves and max(0,s-r) wasted leaves. XmssCounterRestore.result proves in exact rational arithmetic: no-skip expected reuse (B-1)/2, worst case B-1, exact tail count B-k, variance (B^2-1)/12; full skip s=B gives zero reuse, reuse+waste=B at every r<B and expected waste (B+1)/2; partial skip s<B has expected residual reuse (B-s-1)(B-s)/(2B) and reuse vanishes at every r<B iff s>=B-1. The restored counter at backed-up leaf a with skip s draws leaf a+s first via EthLib getNextXmssLeafIndex and advances to a+s+1, with the reuse/waste counts equal to the leaf gaps (a+r)-(a+s) and (a+s)-(a+r) respectively.",
+  "novelty": "Periodic counter backup with a uniform crash position is priced exactly: the full reuse distribution (mean, tail, variance), the partial-skip expectation frontier and its sharp zero-reuse threshold s>=B-1, tied to the pinned EthLib counter draw getNextXmssLeafIndex so the restored first leaf and the reuse/waste gaps are stated over the upstream counter interface. Interval-report recovery optimizes a safe restart from ambiguous persisted state; watermark/rollback work prices parallel-signer lease rollback. Neither gives the periodic-backup reuse distribution or the skip-ahead expectation frontier.",
+  "prior_art": [
+    {
+      "reference": "research/submissions/xmss-interval-restore.json (merged on research)",
+      "relationship": "Recovers the least safe restart leaf from faulty interval reports about persisted state and checks the EthLib draw. Here the backup is exact but periodic, the crash position is uniform in the backup interval, and the quantities are the exact reuse distribution and skip-ahead frontier, not a safe-restart estimator."
+    },
+    {
+      "reference": "research/notes on watermark/lease rollback among parallel signers (merged on research)",
+      "relationship": "Prices watermark rollback and recovery among parallel signers. Here a single signer periodically backs up its counter; the mechanism, crash model and exact quantities differ."
+    }
+  ],
+  "research_direction": "XMSS stateful signer persistence: periodic EthLib counter backup, crash-restore leaf-reuse window and skip-ahead frontier",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Xmss/Leaves.lean",
+        "title": "EthLib.Cryptography.Xmss.Leaves",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "The Policy v7 pin fixes public ethereum/EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c before this contribution.",
+        "relationship": "Supplies XMSSLeafCounter and the checked draw getNextXmssLeafIndex. The backup policy and reuse pricing live outside EthLib."
+      }
+    ],
+    "discovery_basis": "Track sweep 2026-12-23: 1333 merged submission slugs on research searched for backup, restore, crash, skip-ahead, checkpoint and rollback; no periodic-backup reuse-distribution or skip-ahead frontier result found, closest is xmss-interval-restore (faulty interval reports, safe restart) and watermark-rollback notes. Open PR titles against research also searched for backup/restore/crash/skip-ahead with no match."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-counter-backup-restore-draw-law.json",
+    "reproduce": "Run pnp check research/submissions/xmss-counter-backup-restore-draw-law.json --lean, or compile the artifact source with Lean 4.36 against the pinned EthLib and Mathlib."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x95df815e80d6c6619549320A9Aaf7a336e23C273",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Derived and formalised the counter backup-restore bundle (exact reuse mean/tail/variance, reuse-plus-waste conservation, full-skip expected waste, partial-skip expectation frontier, sharp zero-reuse threshold, restored EthLib counter draw)."
+  },
+  "limitations": "Exact law for the uniform crash-position model only: it does not prove any concrete backup mechanism persists the counter correctly, nor model adversarial crash timing, correlated failures across devices, or authentication-path recomputation cost after restore. Backup interval enters through B; the restored draw is stated below the 2^32 leaf bound."
+}

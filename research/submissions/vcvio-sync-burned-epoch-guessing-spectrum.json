@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "VCVio SyncSignatureAlg burned-epoch guessing spectrum: different-message burn is free, same-message EUF 0, SUF exact defect (formal)",
+  "claim": "SyncGuess.result (Lean 4.36.0, Policy v7, imports VCVio.CryptoFoundations.SyncSignatureAlg.Unforgeability, SyncSignatureAlg.Correctness and SampleableType.Basic of pinned VCVio@de1c84d6, no dependencies). For every synchronized scheme alg : SyncSignatureAlg ProbComp M PK SK S E over the canonical runtime ProbCompRuntime.probComp, finite sampleable signature space S, epoch ep and messages msg1, msg2, msg' with msg2 != msg1, the burned-epoch adversary that first queries (ep, msg1) through the pinned signing oracle and then guesses a uniform signature for msg2 at the same epoch has unforgeableAdvantage exactly the keygen-average of acceptingCount(pk, ep, msg2)/|S|, identical to the zero-query guess advantage: burning the epoch on a different message is free, including when the signer returns failure (none). The same-message burned guess has EUF advantage exactly 0, and its strongUnforgeableAdvantage is exactly the keygen-average of (sum over accepting sigma of (1 - signMass(sk, ep, msg', {some sigma})))/|S|, the exact signer-defect formula. If alg is delta-complete (SyncSignatureAlg.Complete) the different-message burned guess still wins with probability at least (1-delta)/|S|. Sharpness: singleton deterministic signer gives SUF defect 0; always-failing signer with accept-all verify gives SUF defect 1 and different-message burned advantage 1. Check: source compiles against pinned VCVio with warnings only, no sorry; axioms are the standard propext, Classical.choice, Quot.sound.",
+  "novelty": "Merged synchronized-signature work partitions SUF versus EUF (#4148, #4533), prices joint correctness (#3298) and epoch-reuse capacity (#4270), but none prices guessing after an epoch is burned. The new mechanism is the interaction of the pinned history/freshness record with a uniform guess: a different-message burn, even one whose signing query returns failure, changes the exact guessing advantage by exactly zero, while a same-message burn kills EUF exactly and leaves SUF at an exact signer-defect spectrum with both endpoints attained. This is not the non-synchronized completeness guessing floor (#4626, empty log, no epoch, no history): here the floor is only a corollary and the lead results are the burned-epoch exact spectrum, same-message EUF 0 and the SUF defect formula, which need the signing kernel, recorded history and freshness of SyncSignatureAlg.",
+  "prior_art": [
+    {
+      "reference": "PR #4626 VCVio completeness guessing floor for EUF-CMA, SUF-CMA and EUF-NMA (merged)",
+      "relationship": "Zero-query guessing floor for the non-synchronized SignatureAlg with an empty signing log. Here the scheme is synchronized, the adversary first burns an epoch through the signing oracle, and the exact burned spectrum, same-message EUF 0 and SUF defect formula are new; the floor appears only as a corollary."
+    },
+    {
+      "reference": "PR #4148 Pinned VCVio synchronized signatures: strong advantage equals EUF plus exact malleability mass (merged); PR #4533 exact SUF-CMA minus EUF-CMA gap (merged)",
+      "relationship": "Partition strong versus ordinary advantage for arbitrary adversaries. They do not evaluate any concrete guessing adversary or the effect of burning an epoch before guessing; this bundle computes those advantages exactly."
+    },
+    {
+      "reference": "PR #4270 Exact epoch-reuse capacity of pinned VCVio synchronized signer (merged)",
+      "relationship": "Counts successful signings across distinct epochs. It states no forgery advantage; here a burned epoch is priced inside the unforgeability experiments themselves."
+    },
+    {
+      "reference": "PR #4166 Randomized synchronized signing: failure burns its epoch, retry mass 0 (closed)",
+      "relationship": "Closed retry-mass statement about signing again after failure. Here returned failure is shown not to change the different-message guessing advantage at all, inside the pinned forgery experiment."
+    },
+    {
+      "reference": "PR #5141 Exact active-epoch frontier of pinned VCVio synchronized signatures (open)",
+      "relationship": "Open completeness-on-schedule frontier. It does not compute guessing advantages; this bundle's completeness use is only the floor corollary of the burned spectrum."
+    }
+  ],
+  "research_direction": "VCVio SyncSignatureAlg epoch history and freshness versus guessing: exact burned-epoch spectrum and SUF defect",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6/VCVio/CryptoFoundations/SyncSignatureAlg/Unforgeability.lean",
+        "title": "VCVio.CryptoFoundations.SyncSignatureAlg.Unforgeability",
+        "authors": [
+          "VCVio contributors"
+        ],
+        "priority_evidence": "The Policy v7 pin fixes VCVio@de1c84d6 before this contribution.",
+        "relationship": "Supplies SyncSignatureAlg, the signing kernel oracle, history, freshness and the EUF/SUF unforgeability experiments and advantages. The guessing adversaries, burned-epoch spectrum, defect formula and sharpness witnesses are new."
+      },
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6/VCVio/CryptoFoundations/SyncSignatureAlg/Correctness.lean",
+        "title": "VCVio.CryptoFoundations.SyncSignatureAlg.Correctness",
+        "authors": [
+          "VCVio contributors"
+        ],
+        "priority_evidence": "The Policy v7 pin fixes VCVio@de1c84d6 before this contribution.",
+        "relationship": "Supplies SyncSignatureAlg.Complete used for the floor corollary."
+      }
+    ],
+    "discovery_basis": "Track sweep 2026-12-26/27: merged and open PRs searched for SyncSignatureAlg burned epoch guessing, burned epoch, SyncGuess and synchronized guessing floor; no duplicate found. Closest are the SUF/EUF partitions #4148/#4533, joint correctness #3298, epoch-reuse capacity #4270, signing budget target count #2519, failure-burn retry #4166 (closed), active-epoch frontier #5141 (open) and the non-synchronized guessing floor #4626."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/vcvio-sync-burned-epoch-guessing-spectrum.json",
+    "reproduce": "Run pnp check research/submissions/vcvio-sync-burned-epoch-guessing-spectrum.json --lean, or compile the artifact source with Lean 4.36 against pinned VCVio@de1c84d6 and Mathlib with the listed imports."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x95df815e80d6c6619549320A9Aaf7a336e23C273",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Derived and formalised the burned-epoch guessing spectrum bundle (zero-query and burned-epoch guess adversaries through the pinned signing kernel, exact accepting-count spectrum, burn-free different-message equality including returned failure, same-message EUF 0, exact SUF signer-defect formula, completeness floor corollary and sharp endpoint witnesses)."
+  },
+  "limitations": "Canonical runtime ProbCompRuntime.probComp and finite sampleable signature space only; deterministic verify as in SyncSignatureAlg. The burned adversary makes exactly one signing query at the forgery epoch; multi-query, multi-epoch and quantum adversaries are not modelled. The completeness floor is a lower bound on advantage, not a security proof for any scheme, and is weak when |S| is large."
+}

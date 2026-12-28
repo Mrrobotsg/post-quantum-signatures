@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "VCVio Wire message-encoding EUF frontier: injective encoding reduces with exact budgets, aliasing gives 1-delta replay (formal)",
+  "claim": "WireEuf.result (Lean 4.36.0, Policy v7, import VCVio.CryptoFoundations.SignatureAlg.Wire and Mathlib.Tactic of pinned VCVio@de1c84d6, no dependencies). For every scheme alg : SignatureAlg (OracleComp (unifSpec + hs)) M PK SK S, message encoding message : E -> M and canonical public-key/signature encodings, the pinned Wire.scheme has an exact EUF-CMA frontier. (1) If message is injective, every wire EUF adversary adv has unforgeableAdvantage in the ROM at most that of the named structured reduction eufReduce adv (Wire.reduce on the same program), and RomQueryBound qh qs is preserved exactly with zero loss. (2) If e1 != e2 but message e1 = message e2, the explicit one-query replay adversary that queries e1 and forges on e2 has wire EUF advantage at least 1 - delta whenever alg is Complete with error delta in the ROM. Injectivity is therefore exactly the dividing line. Check: source compiles against pinned VCVio, no sorry; axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "Upstream Wire proves only the SUF-CMA reduction; the EUF side does not follow from it (SUF bound plus EUF<=SUF lands in structured SUF, not structured EUF), and injectivity necessity is open. This bundle closes both: structured-EUF reduction with exact hash/signing budgets, and sharpness by an explicit replay attack turning completeness itself into a forgery under any encoding collision. Message framing/domain separation is a real PQ signature attack surface; no merged or open work states this dichotomy for Wire.scheme.",
+  "prior_art": [
+    {
+      "reference": "VCVio Wire.strongUnforgeableAdvantage_le and romQueryBound_reduce (pinned upstream)",
+      "relationship": "SUF-CMA reduction and budget preservation upstream. Here the EUF-CMA reduction to structured EUF and the aliasing replay lower bound are new; budget clause reuses the upstream lemma."
+    },
+    {
+      "reference": "Merged canonical-encoding read-rigidity frontier submission",
+      "relationship": "Reader rigidity of CanonicalEncoding, no scheme security statement. Here Wire.scheme EUF security and its exact failure under aliasing."
+    },
+    {
+      "reference": "PR #3622, #3947, #4112 Wire completeness (closed)",
+      "relationship": "Closed completeness-only attempts. Completeness is not a clause here; it appears only as hypothesis of the replay attack lower bound."
+    }
+  ],
+  "research_direction": "VCVio Wire canonical message encoding: EUF-CMA reduction frontier and aliasing replay sharpness",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6/VCVio/CryptoFoundations/SignatureAlg/Wire.lean",
+        "title": "VCVio.CryptoFoundations.SignatureAlg.Wire",
+        "authors": [
+          "VCVio contributors"
+        ],
+        "priority_evidence": "Policy v7 pin fixes VCVio@de1c84d6 before this contribution.",
+        "relationship": "Supplies Wire.scheme, CanonicalEncoding, Wire.reduce, signingImpl, decodeLog and the SUF reduction. EUF reduction, freshness transport and replay adversary are new."
+      }
+    ],
+    "discovery_basis": "Track sweep 2026-12-28: gh searches Wire EUF, CanonicalEncoding EUF, wire replay, Wire.scheme unforgeable all 0 PRs; wire aliasing only unrelated leanXMSS leaf-index #2629. Merged submissions use Wire.scheme/CanonicalEncoding only for reader rigidity."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/vcvio-wire-message-encoding-euf-frontier.json",
+    "reproduce": "Run pnp check research/submissions/vcvio-wire-message-encoding-euf-frontier.json --lean, or compile artifact source with Lean 4.36 against pinned VCVio@de1c84d6."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x95df815e80d6c6619549320A9Aaf7a336e23C273",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Derived and formalised the Wire EUF frontier: named EUF reduction with exact budgets via decodeLog freshness transport, and one-query aliasing replay adversary with 1-delta lower bound from completeness."
+  },
+  "limitations": "ROM runtime ProbCompRuntime.rom only; classical adversaries as in VCVio. Reduction is for injective message encoding only, and replay bound needs a collision pair plus completeness hypothesis. No concrete scheme instantiation or quantum adversary model."
+}

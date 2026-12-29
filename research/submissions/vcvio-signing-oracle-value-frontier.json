@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "VCVio signing-oracle value frontier: zero value for EUF/SUF-CMA, exact same-message swap and query amplification (formal)",
+  "claim": "SigningOracleValue.result (Lean 4.36.0, Policy v7, imports VCVio.CryptoFoundations.SignatureAlg.Transcript, VCVio.OracleComp.Constructions.SampleableType.Basic, VCVio.CryptoFoundations.SignatureAlg.SigningView and Mathlib.Tactic of pinned VCVio@de1c84d6, no dependencies). For every stateless scheme sig : SignatureAlg (OracleComp unifSpec) M PK SK S with finite nonempty decidable M, S, let bestMass be the keygen-average of the best per-public-key verification acceptance. (1) Every EUF-CMA, SUF-CMA and same-message adversary, with any number of adaptive signing queries, has advantage at most bestMass in the canonical runtime. (2) bestMass is attained in both EUF-CMA and SUF-CMA by explicit zero-query adversaries, so the signing oracle has exactly zero value there and the optimal signing budget is 0. (3) The explicit one-query swap adversary has same-message advantage exactly equal to the keygen/signing-reply average of the swapped acceptance. (4) Deterministic signing with a unique accepting signature gives SameMessageBinding exactly 0. (5) Sharpness contrast on a concrete uniform-bit scheme: bestMass = 1, one-query swap same-message advantage exactly 1/2, two-query same-message advantage exactly 3/4, so same-message value grows with queries while the EUF/SUF optimum is flat at zero queries. Check: source compiles against pinned VCVio, no sorry; axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "Upstream VCVio defines the EUF/SUF/same-message experiments and the exact SUF partition but proves no upper bound on any advantage, no attainer, no SameMessageBinding sufficient condition and no query-value computation. The merged EUF-NMA exact maximum is explicitly no-message only and says nothing about CMA; this bundle is the CMA frontier: a generic transcript-predicate experiment bound showing adaptive signing replies cannot beat the per-key acceptance ceiling, zero-query attainment in EUF and SUF, and the opposite behaviour in the same-message term, where the signing distribution enters exactly (swap formula) and value amplifies with queries (1/2 to 3/4 on the concrete scheme), plus the deterministic-unique binding-0 endpoint. No merged or open work states this dichotomy.",
+  "prior_art": [
+    {
+      "reference": "Merged euf-nma-advantage-exact-maximum submission",
+      "relationship": "Exact maximum for the no-message (NMA) game only, explicitly nothing about signing-oracle CMA security. Here the CMA/SUF/same-message frontier, zero-query optimality, swap exactness, binding 0 and amplification."
+    },
+    {
+      "reference": "VCVio SignatureAlg exact SUF partition (pinned upstream)",
+      "relationship": "SUF = EUF + same-message for a fixed adversary upstream. Here the value of the signing oracle itself: zero for EUF/SUF optima, positive and amplifying in the same-message term."
+    },
+    {
+      "reference": "Merged vcvio-suf-naturality-exact (#2781)",
+      "relationship": "Zero-loss transport of SUF/same-message experiments through oracle interpretations. No advantage bound, attainer or query value there."
+    }
+  ],
+  "research_direction": "VCVio SignatureAlg signing-oracle value: EUF/SUF zero-value frontier versus same-message exact swap and amplification",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6/VCVio/CryptoFoundations/SignatureAlg.lean",
+        "title": "VCVio.CryptoFoundations.SignatureAlg",
+        "authors": [
+          "VCVio contributors"
+        ],
+        "priority_evidence": "Policy v7 pin fixes VCVio@de1c84d6 before this contribution.",
+        "relationship": "Supplies SignatureAlg, adversary structures, EUF/SUF/same-message advantages and SameMessageBinding. The experiment ceiling, attainers, swap adversary/formula, binding-0 proof and concrete amplification are new."
+      }
+    ],
+    "discovery_basis": "Track sweep 2026-12-29: merged submissions grep sameMessageStrongUnforgeableAdvantage only SUF naturality transport; gh searches signing oracle value / same-message swap / bestMass no competing PR; nearest merged work is the NMA-only exact maximum, differentiated above."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/vcvio-signing-oracle-value-frontier.json",
+    "reproduce": "Run pnp check research/submissions/vcvio-signing-oracle-value-frontier.json --lean, or compile artifact source with Lean 4.36 against pinned VCVio@de1c84d6."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x95df815e80d6c6619549320A9Aaf7a336e23C273",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Derived and formalised the signing-oracle value frontier: generic transcript experiment ceiling, zero-query EUF/SUF attainers, exact one-query swap formula, deterministic-unique SameMessageBinding 0, and concrete 1/2 to 3/4 same-message amplification."
+  },
+  "limitations": "Stateless unifSpec model only: in stateful or random-oracle models signing replies can correlate with verification and the zero-value conclusion can fail. Finite message/signature spaces; attainer is information-theoretic (argmax over all pairs, may be inefficient). Binding-0 hypotheses are strong (deterministic signing, zero acceptance for every non-canonical signature)."
+}

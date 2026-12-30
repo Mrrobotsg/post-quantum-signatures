@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "VCVio route/withPost commutation dichotomy: state-independent routers commute exactly, toggle router separates (formal)",
+  "claim": "RoutePost.result (Lean 4.36.0, Policy v7, imports VCVio.CryptoFoundations.SignatureAlg.Routed, VCVio.CryptoFoundations.SignatureAlg.WithPost and Mathlib.Tactic of pinned VCVio@de1c84d6, no dependencies). With common hs ext := unifSpec + (hs + ext) and ambient hs := unifSpec + hs the named common and ambient interfaces, for a post program on common hs ext, routePost R s0 post is the post program with uniform and typed queries passed through and raw queries answered by the router R pk from the fresh state s0. (1) If every raw answer of R is independent of the router state, (forall pk x s s', (R pk x).run' s = (R pk x).run' s'), then routing an adversary followed by post equals, as an exact adversary equality, the routed adversary followed by routePost R s0 post: (adv.withPost post).route R s0 = (adv.route R s0).withPost (routePost R s0 post), for every adversary, post program, router and initial state. (2) The state-independence hypothesis cannot be dropped: the commutation does not hold for all routers (the proof separates the orders with a toggle router answering with its state and flipping it, so the inside order queries the typed oracle at true and the fresh-state order at false). Check: source compiles against pinned VCVio, no sorry; axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "Upstream VCVio defines UnforgeableAdversary.route (Routed) and UnforgeableAdversary.withPost (WithPost) in separate modules that never mention each other, and proves budget and experiment facts for each operation alone. No upstream or track result composes the two operations. This bundle is the composition law: exact commutation of routing with post-processing under state-independence of the router answers, with the routed post program restarted from a fresh state, and sharpness of that hypothesis by an explicit toggle-router separation. The proof threads the router state through the adversary and the post program and shows the final-state discard makes the restart exact precisely when answers do not read the state.",
+  "prior_art": [
+    {
+      "reference": "Merged vcvio routed adversary budget amplification (#3812)",
+      "relationship": "ROM budget of a routed adversary alone (hash amplification by max 1 k). No post-processing, no commutation, no state-independence condition."
+    },
+    {
+      "reference": "Closed withPost transformer frontier / two-stage composition (#3545, #4827)",
+      "relationship": "Identity, sequential composition and additive ROM budget of withPost alone. No router, no route/withPost interaction."
+    },
+    {
+      "reference": "Closed routed adversary internalisation (#4995)",
+      "relationship": "Internalising a raw-oracle router preserves EUF winning probability and budget for the adversary alone. No post program and no order comparison."
+    },
+    {
+      "reference": "VCVio SignatureAlg.Routed and SignatureAlg.WithPost (pinned upstream)",
+      "relationship": "Define route, programRouterImpl and withPost with separate budget/experiment lemmas; neither module mentions the other operation. The commutation dichotomy and routePost are new."
+    }
+  ],
+  "research_direction": "VCVio SignatureAlg routed adversaries composed with post-processing: exact commutation under state-independent router answers and toggle separation",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6/VCVio/CryptoFoundations/SignatureAlg/Routed.lean",
+        "title": "VCVio.CryptoFoundations.SignatureAlg.Routed",
+        "authors": [
+          "VCVio contributors"
+        ],
+        "priority_evidence": "Policy v7 pin fixes VCVio@de1c84d6 before this contribution.",
+        "relationship": "Supplies UnforgeableAdversary.route and programRouterImpl. The routePost construction, commutation proof and toggle separation are new."
+      },
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6/VCVio/CryptoFoundations/SignatureAlg/WithPost.lean",
+        "title": "VCVio.CryptoFoundations.SignatureAlg.WithPost",
+        "authors": [
+          "VCVio contributors"
+        ],
+        "priority_evidence": "Policy v7 pin fixes VCVio@de1c84d6 before this contribution.",
+        "relationship": "Supplies UnforgeableAdversary.withPost. No route interaction upstream; the dichotomy is new."
+      }
+    ],
+    "discovery_basis": "Track sweep 2026-12-31: gh search prs in MuncleUscles/post-quantum-signatures for route, withPost, toggle, routePost (0 hits), programRouterImpl (only merged #3812 budget) and commutation (no route/withPost hit); nearest work #3812 merged, #3545/#4827/#4995 closed, differentiated in prior_art. Research-tree grep for routePost and route/withPost in submissions/artifacts: 0 hits. Upstream Routed.lean never mentions withPost and WithPost.lean never mentions route."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/vcvio-route-post-commutation-dichotomy.json",
+    "reproduce": "Run pnp check research/submissions/vcvio-route-post-commutation-dichotomy.json --lean, or compile artifact source with Lean 4.36 against pinned VCVio@de1c84d6."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x95df815e80d6c6619549320A9Aaf7a336e23C273",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Derived and formalised the route/withPost commutation dichotomy: routePost fresh-state routed post program, exact commutation under state-independent router answers, and toggle-router sharpness."
+  },
+  "limitations": "Exact program equality needs the strong state-independence hypothesis (raw answers equal as programs from every state, not merely equal in distribution); without it commutation fails, which is clause (2). The comparison restarts the post program's router from the fresh initial state s0, discarding the state threaded through the adversary. Both schemes share the secret-key type in clause (1), which route/withPost do not use. Sharpness is stated as failure of the universal commutation, with the toggle witness explicit in the proof rather than named in the root statement."
+}

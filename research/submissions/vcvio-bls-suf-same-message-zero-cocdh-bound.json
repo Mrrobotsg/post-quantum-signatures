@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "VCVio BLS SUF-CMA exact: same-message advantage 0 and (qH+qS+1) co-CDH query bound (formal)",
+  "claim": "BlsSuf.result (Lean 4.36.0, Policy v7, imports VCVio.Schemes.BLS.Security, VCVio.CryptoFoundations.SignatureAlg.Transcript and Mathlib.Tactic of pinned VCVio@de1c84d6, no dependencies). For the BLS scheme BLS.scheme e g1 g2 in the random oracle model ProbCompRuntime.rom (M -> G1), under a generating first source point (Function.Surjective (fun x => x smul g1)) and a nonzero generator pairing (e g1 g2 != 0), every strong adversary adv with RomQueryBound qH qS satisfies both: (1) SignatureAlg.sameMessageStrongUnforgeableAdvantage rom adv = 0 exactly (hence SameMessageBinding at 0, and SUF-CMA advantage equals EUF-CMA advantage by the upstream exact partition); (2) SignatureAlg.strongUnforgeableAdvantage rom adv <= (qH + qS + 1) * Pr[CoCDH.experiment g1 g2 (BLS.coCDHReduction adv.toUnforgeableAdversary qH qS) succeeds]. Check: source compiles against pinned VCVio, no sorry; axioms propext, Classical.choice, Quot.sound; measured pp.all statement 19350 bytes, S-expression render 22397 bytes, 0 reachable own definitions.",
+  "novelty": "Upstream VCVio proves BLS EUF-CMA security (BLS.unforgeableAdvantage_le) and algebraic uniqueness (BLS.pairing_eq_iff), and a generic exact partition SUF = EUF + same-message advantage, but no BLS strong-unforgeability result: SameMessageBinding is left as a scheme-specific property to discharge. This bundle discharges it at epsilon = 0 for BLS by transporting a transcript invariant (public key, signing log and lazy-ROM cache agree on the hashed message and honest signature) through the ROM experiment, so a same-message forgery would have to equal the logged signature. The SUF-CMA (qH + qS + 1) co-CDH query bound follows for the named reduction. Supporting sharpness lemmas in the source show both hypotheses are necessary: degenerate pairing or non-generating g1 each admit a one-query adversary with same-message advantage 1.",
+  "prior_art": [
+    {
+      "reference": "VCVio BLS.unforgeableAdvantage_le (pinned upstream, Schemes/BLS/Security.lean)",
+      "relationship": "EUF-CMA (qH+qS+1) co-CDH bound only. No SUF-CMA, no same-message binding; clause (2) is its SUF-CMA strengthening via clause (1)."
+    },
+    {
+      "reference": "VCVio BLS.pairing_eq_iff (pinned upstream, Schemes/BLS/Basic.lean)",
+      "relationship": "Algebraic uniqueness of a verifying signature for a fixed hash value. No ROM experiment, signing log, cache or advantage statement; the transcript transport to advantage exactly 0 is new."
+    },
+    {
+      "reference": "VCVio strongUnforgeableAdvantage_eq_euf_add_sameMessage; closed generic SUF/EUF frontier #3825 and support partition #2912",
+      "relationship": "Generic partition/classification for arbitrary schemes, assuming or pricing same-message binding. Neither discharges binding for a concrete scheme nor gives a BLS co-CDH bound."
+    },
+    {
+      "reference": "Merged HashAndSign SUF exact results (#4334, #4697)",
+      "relationship": "Strong unforgeability of the hash-and-sign construction via digest collisions. Different scheme, no pairing uniqueness, no co-CDH reduction."
+    },
+    {
+      "reference": "Merged BLS aggregate-signature security results",
+      "relationship": "Chosen-key aggregate unforgeability, a different game. No plain BLS SUF-CMA or same-message statement."
+    }
+  ],
+  "research_direction": "VCVio BLS strong unforgeability in the ROM: exact same-message binding 0 via transcript/cache invariant and inherited (qH+qS+1) co-CDH query bound",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6/VCVio/Schemes/BLS/Security.lean",
+        "title": "VCVio.Schemes.BLS.Security",
+        "authors": [
+          "VCVio contributors"
+        ],
+        "priority_evidence": "Policy v7 pin fixes VCVio@de1c84d6 before this contribution.",
+        "relationship": "Supplies BLS.unforgeableAdvantage_le and BLS.coCDHReduction. No SUF-CMA statement upstream."
+      },
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6/VCVio/Schemes/BLS/Basic.lean",
+        "title": "VCVio.Schemes.BLS.Basic",
+        "authors": [
+          "VCVio contributors"
+        ],
+        "priority_evidence": "Policy v7 pin fixes VCVio@de1c84d6 before this contribution.",
+        "relationship": "Supplies BLS.scheme and BLS.pairing_eq_iff. The ROM same-message advantage proof is new."
+      },
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6/VCVio/CryptoFoundations/SignatureAlg.lean",
+        "title": "VCVio.CryptoFoundations.SignatureAlg",
+        "authors": [
+          "VCVio contributors"
+        ],
+        "priority_evidence": "Policy v7 pin fixes VCVio@de1c84d6 before this contribution.",
+        "relationship": "Supplies strong/same-message advantages, SameMessageBinding and the exact SUF/EUF partition. Discharging binding for BLS is new."
+      }
+    ],
+    "discovery_basis": "Track sweep 2026-12-31: gh search prs in MuncleUscles/post-quantum-signatures for \"BLS strong\", \"BLS SUF\", \"BLS strongUnforgeable\", \"sameMessage BLS\", \"BLS same-message\" and slug vcvio-bls-suf all 0 hits; SameMessageBinding hits only closed generic #3825/#2912 and #5686, differentiated in prior_art. Upstream grep: no strongUnforgeable in BLS modules."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/vcvio-bls-suf-same-message-zero-cocdh-bound.json",
+    "reproduce": "Run pnp check research/submissions/vcvio-bls-suf-same-message-zero-cocdh-bound.json --lean, or compile artifact source with Lean 4.36 against pinned VCVio@de1c84d6."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x95df815e80d6c6619549320A9Aaf7a336e23C273",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Derived and formalised the BLS same-message SUF-CMA exact-zero proof via a transcript/cache invariant, the resulting (qH+qS+1) co-CDH SUF-CMA query bound, and sharpness of both hypotheses."
+  },
+  "limitations": "Clause (2) is inherited from the upstream EUF-CMA bound once clause (1) gives SUF = EUF; the new content is the exact same-message binding 0 for BLS in the ROM experiment. Both hypotheses are needed (sharpness lemmas sharp_degenerate_pairing and sharp_nongenerating_g1 are proved in the source but kept out of the root statement for canonical size). ROM only, budgets are RomQueryBound qH qS, and the bound is for the named BLS.coCDHReduction, not a tightness claim for co-CDH."
+}

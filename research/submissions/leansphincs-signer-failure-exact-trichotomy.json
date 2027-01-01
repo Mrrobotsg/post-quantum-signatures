@@ -1,0 +1,78 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS signer failure is an exact cost trichotomy with a forbidden gap: 345072, 413104+c or 481136+c+d, plus 2^32 (formal)",
+  "claim": "SphincsFailCount.result (Lean 4.36.0, Policy v7, only import Statement.LeanSphincs at leanEthereum/leanVM@b813e679, no own definitions, two credited dependencies: pr-959 SphincsSignerCount and pr-586 SphincsPermCount). The pinned signFields is run over pr-586's counting monad, tick f counting one Keccak-f[1600] call of any permutation f. For every f, secret key, message and starting count n, if (signFields (tick f) sk msg n).1 = none then the final count is in one of three exact forms, by which hypertree layer failed (the two upper forms overlap as count sets): (1) bottom layer: n + 345072 + 2^32; (2) middle layer after the bottom succeeded with WOTS+C counter c < 2^32: n + 413104 + c + 2^32; (3) top layer after counters c, d < 2^32 below: n + 481136 + c + d + 2^32. The constants are the pre-layer price 345072 (key expansion 2, top tree 271359, PRF_msg 1, H_msg 2, FORS 73708) plus c + 193 + 67839 for each succeeding non-top layer. Corollaries in the same theorem: no failing run lands in the forbidden gap (n + 345072 + 2^32, n + 413104 + 2^32), and a failing run's count equals the minimum n + 345072 + 2^32 exactly in case (1), the bottom-layer failure, every other failing run costing at least n + 413104 + 2^32; formally the count equals that minimum iff it is in neither upper form (no existence/attainability of a failing run is claimed). In particular every failing run satisfies the two-sided parameter-limit bound n + 345072 + 2^32 <= count <= n + 481134 + 3*2^32, the lower end being exactly the bottom-layer failure and the upper end tightening pr-959's failure bound by 192; the 2^32 WOTS+C attempt limit is what makes each failing layer cost exactly one full period. Check: source compiles with Lean 4.36.0 against the pinned Statement.LeanSphincs with the two dependency bundles, no sorry; axioms propext, Classical.choice, Quot.sound; measured canonical statement pp.all 17413 bytes, S-expression 16231 bytes, both under the 32768-byte limit.",
+  "novelty": "New: the exact per-layer failure costs of the pinned signer and the forbidden gap. Credited pr-959 proves the success count 481329 + c0 + c1 + c2 and only bounds failure: at least 345072 + 2^32 and at most 481326 + 3*2^32. It does not say which counts a failing run can take. This lemma refines that lower bound into the exact trichotomy above: a failing run's count determines the failing layer up to the overlap of the two upper forms, the first 68032 counts above the minimum are impossible, a failing count equals the minimum exactly for bottom-layer failure, and the forms tighten pr-959's upper failure bound from 481326 + 3*2^32 to 481134 + 3*2^32. The proof reuses pr-959's internal signLayer_law (a layer fails at exactly +2^32, succeeds at counter + 193 plus its tree) and its stage cost lemmas, case-splitting the three signLayer calls of signWithExpandedKey; no stage is recounted. Not claimed: the counting monad (pr-586), the stage prices and success count (pr-959), that signing can fail at all (pr-2488), and the first-failure taxonomy without counts (#2159, #4295, closed).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/959",
+      "relationship": "Credited dependency (brilliantnodes). SphincsSignerCount.result: keygen exactly 271361, signing success exactly 481329 + c0 + c1 + c2, failure at least 345072 + 2^32, at most 481326 + 3*2^32. Its selected theorem's FORS clause (forsOpen exactly 73708) and its internal signLayer_law and stage cost lemmas (expandKey, keygenInternal, prfMessage) are applied here; the exact failure trichotomy and gap are not in it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/586",
+      "relationship": "Credited dependency (PowerVANO). Its counting monad Cnt, tick and Costs are the cost model in the statement, and its selected theorem gives the two H_msg calls used in the pre-layer price. It counts the verifier only."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2488",
+      "relationship": "Credited. Under a Keccak lane involution every encoding is none and sign returns none: signing is not total. No permutation-call count of any failing run is proved there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5491",
+      "relationship": "Merged. The WOTS+C counter search wraps and saturates at one period, the attempt limit 2^32 being the saturation point. One-time-signer level only; no whole-signer failure count, layer split or gap."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2159",
+      "relationship": "Closed, not credited. Sign first-failure taxonomy: three-layer precedence, masking and exact success fields, with no call counts. The layer precedence is the same shape; the exact costs and forbidden gap here are new. See also closed #4295, the same classification for EthLib, also without counts."
+    }
+  ],
+  "research_direction": "Exact permutation-call counts of the pinned leanSPHINCS signer, including its failure runs",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/959",
+        "title": "Add leansphincs-keygen-sign-keccak-permutation-count: exact Keccak-f call counts of the pinned leanSPHINCS key generation and signing",
+        "authors": [
+          "brilliantnodes"
+        ],
+        "relationship": "Extended from its success count and failure bounds to the exact failure trichotomy, reusing its signLayer_law and stage cost lemmas through the credited bundle.",
+        "priority_evidence": "Merged and credited on MuncleUscles/post-quantum-signatures research before this contribution; dependency id pr-959-75f3f09b5aab-7bbedc171928."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/586",
+        "title": "leanSPHINCS: the pinned verifier uses at most 515 Keccak-f[1600] permutations, exactly 515 on every accepted signature (formal)",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "Its counting monad (Cnt, tick, Costs) is the cost model of the statement, used unchanged.",
+        "priority_evidence": "Merged and credited before pr-959; dependency id pr-586-fb546b12463f-6f094b1c741e."
+      }
+    ],
+    "discovery_basis": "Duplicate sweep refreshed live 2027-01-01 before resubmission: gh searches on MuncleUscles/post-quantum-signatures for 413104 and 481136 returned only our own closed PR #6115 (same statement; terminal invalid 2027-01-01 on the declared-dependency rule only, merit never judged, because the proof used pr-959 internal lemmas but not its selected theorem; this version applies SphincsSignerCount.result FORS clause directly, statement unchanged). SphincsFailCount and 345072-signLayer searches returned no PR; this slug is absent from the research tree; open signLayer PRs #5693/#5692 are FORS leaf-distance and WOTS chain-window results, and no open PR mentions forsOpen. Signer-failure neighbours #4497 (index-only layers/failure, no counts) and #2558 (failure probability, no counts) do not give failing-run costs. Nearest credited work is pr-959 (bounds only), pr-2488 (failure exists, no count) and #5491 (one-time saturation), differentiated above."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-signer-failure-exact-trichotomy.json",
+    "reproduce": "Run pnp check research/submissions/leansphincs-signer-failure-exact-trichotomy.json --lean, or compile the artifact source with Lean 4.36.0 against pinned Statement.LeanSphincs (leanVM@b813e679) with dependency bundles pr-959-75f3f09b5aab-7bbedc171928 and pr-586-fb546b12463f-6f094b1c741e wrapped as B_<bundle_hash> namespaces. Selected theorem SphincsFailCount.result; only import Statement.LeanSphincs; no own definitions."
+  },
+  "dependencies": [
+    {
+      "id": "pr-959-75f3f09b5aab-7bbedc171928",
+      "use": "Its selected theorem SphincsSignerCount.result is applied directly: its FORS clause (the fourth conjunct, forsOpen costs exactly 73708) prices the FORS stage of the pre-layer total 345072 in the proof. Its internal signLayer_law gives each layer's exact failure cost (+2^32) and success cost (counter + 193 + 67839 non-top, +0 top), and costs_expandKey, costs_keygenInternal and costs_prfMessage price the remaining pre-layer stages. The proof case-splits the three signLayer calls of signWithExpandedKey with these.",
+      "importance": "Essential: without it every stage of the signer would have to be recounted. With it, this lemma adds only the failure case split that pr-959's bounds leave open."
+    },
+    {
+      "id": "pr-586-fb546b12463f-6f094b1c741e",
+      "use": "Its Cnt counting monad, tick and Costs appear in the statement; bind_apply/pure_apply unfold the counting runs, and SphincsPermCount.result gives the two H_msg calls in the pre-layer price.",
+      "importance": "Essential as the cost model: the trichotomy is a statement about counts in this monad, the same model as pr-959, so the numbers are directly comparable."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x95df815e80d6c6619549320A9Aaf7a336e23C273",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Derived and formalised the exact signer-failure cost trichotomy and forbidden gap from the credited pr-959 layer law and stage prices, in pr-586's counting monad: statement, three-layer case split, gap and minimum characterisation, duplicate sweep and size measurement."
+  },
+  "limitations": "A count of the pinned specification in pr-586's counting monad, like pr-959: permutation calls only, no byte handling, memory or wall-clock cost, and no security statement. The two upper forms overlap as sets of counts (a middle-layer failure count can also be written in top-layer form and conversely for small counters), so the count alone does not always identify the failing layer; only the minimum and the forbidden gap separate the bottom layer from the rest. Failure itself is not shown to occur for the real Keccak-f, and no failing run attaining the minimum (or any form) is exhibited; that a permutation making sign return none exists is pr-2488."
+}
